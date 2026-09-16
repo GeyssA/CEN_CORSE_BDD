@@ -620,6 +620,301 @@
             display: block;
         }
 
+        .header-summary-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.1rem;
+            min-width: 44px;
+            height: auto;
+            padding: 0.16rem 0.32rem 0.14rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .header-summary-btn:hover {
+            background: rgba(255, 255, 255, 0.24);
+            border-color: rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(8, 24, 40, 0.2);
+        }
+
+        .header-summary-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .header-summary-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+        }
+
+        .header-summary-btn .summary-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1;
+            opacity: 0.92;
+        }
+
+        /* Modale synthèse BDD */
+        .db-summary-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100050;
+            pointer-events: none;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.22s var(--ease-out), visibility 0.22s var(--ease-out);
+        }
+
+        .db-summary-overlay.open {
+            pointer-events: auto;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .db-summary-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(13, 33, 55, 0.5);
+            backdrop-filter: blur(3px);
+        }
+
+        .db-summary-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -48%);
+            width: min(1280px, calc(100vw - 1rem));
+            max-height: min(90vh, 900px);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .db-summary-overlay.open .db-summary-panel {
+            transform: translate(-50%, -50%);
+            transition: transform 0.22s var(--ease-out);
+        }
+
+        .db-summary-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1.1rem;
+            background: linear-gradient(120deg, var(--primary-dark), var(--primary));
+            color: #fff;
+        }
+
+        .db-summary-header h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+        }
+
+        .db-summary-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.78rem;
+            opacity: 0.88;
+        }
+
+        .db-summary-close {
+            border: 0;
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .db-summary-close:hover {
+            background: rgba(255,255,255,0.26);
+        }
+
+        .db-summary-year-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0.65rem 1rem 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-elevated);
+        }
+
+        .db-summary-year-tab {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-secondary);
+            border-radius: 999px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-ui);
+        }
+
+        .db-summary-year-tab:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .db-summary-year-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .db-summary-body {
+            overflow: auto;
+            padding: 0.85rem 1.05rem 1.1rem;
+            flex: 1;
+        }
+
+        .db-summary-kpis {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.55rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .db-summary-kpi {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.65rem;
+        }
+
+        .db-summary-kpi .kpi-label {
+            display: block;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 650;
+            margin-bottom: 0.2rem;
+        }
+
+        .db-summary-kpi .kpi-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-variant-numeric: tabular-nums;
+            font-family: var(--font-mono);
+        }
+
+        .db-summary-section {
+            margin-top: 0.95rem;
+        }
+
+        .db-summary-section h3 {
+            margin: 0 0 0.45rem;
+            font-size: 0.86rem;
+            color: var(--primary);
+            font-weight: 650;
+        }
+
+        .db-summary-table-wrap {
+            overflow: auto;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            max-height: 260px;
+        }
+
+        .db-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+
+        .db-summary-table th,
+        .db-summary-table td {
+            padding: 0.38rem 0.55rem;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .db-summary-table td.name-cell {
+            white-space: normal;
+            word-break: break-word;
+            min-width: 220px;
+            max-width: 420px;
+            line-height: 1.35;
+        }
+
+        .db-summary-table td.sources-cell {
+            white-space: normal;
+            word-break: break-word;
+            min-width: 180px;
+            max-width: 360px;
+            line-height: 1.35;
+        }
+
+        .db-summary-table th.num,
+        .db-summary-table td.num {
+            white-space: nowrap;
+        }
+
+        .db-summary-table .th-national-yes {
+            color: var(--success);
+        }
+
+        .db-summary-table .th-national-no {
+            color: var(--danger);
+        }
+
+        .db-summary-table th {
+            position: sticky;
+            top: 0;
+            background: #eef3f8;
+            color: var(--text-secondary);
+            font-weight: 650;
+            z-index: 1;
+        }
+
+        .db-summary-table td.num,
+        .db-summary-table th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+        }
+
+        .db-summary-table tbody tr:hover {
+            background: rgba(42, 86, 128, 0.05);
+        }
+
+        .db-summary-empty {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 720px) {
+            .db-summary-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         .header-reset-btn .reset-label {
             font-size: 0.5rem;
             font-weight: 700;
@@ -3317,6 +3612,14 @@
                     </a>
                 </nav>
                 <span class="header-actions-sep" aria-hidden="true"></span>
+                <button type="button" class="header-summary-btn" id="headerDbSummaryBtn" title="Synthèse de la base de données" aria-label="Ouvrir la synthèse de la base">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <path d="M3 10h18"></path>
+                        <path d="M9 4v16"></path>
+                    </svg>
+                    <span class="summary-label">Bilan</span>
+                </button>
                 <button type="button" class="header-reset-btn" id="headerResetAllBtn" title="Réinitialiser toutes les recherches" aria-label="Réinitialiser toutes les recherches">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 3-6.7"></path>
@@ -3696,6 +3999,22 @@
             <div class="row-detail-keyfacts" id="rowDetailKeyfacts"></div>
             <div class="row-detail-body" id="rowDetailBody"></div>
         </aside>
+    </div>
+
+    <!-- Synthèse BDD -->
+    <div class="db-summary-overlay" id="dbSummaryOverlay" aria-hidden="true">
+        <div class="db-summary-backdrop" id="dbSummaryBackdrop"></div>
+        <section class="db-summary-panel" role="dialog" aria-modal="true" aria-labelledby="dbSummaryTitle">
+            <header class="db-summary-header">
+                <div>
+                    <h2 id="dbSummaryTitle">Synthèse de la base</h2>
+                    <p id="dbSummarySubtitle">Vue d’ensemble recalculée à chaque ouverture</p>
+                </div>
+                <button type="button" class="db-summary-close" id="dbSummaryClose" aria-label="Fermer">&times;</button>
+            </header>
+            <div class="db-summary-year-tabs" id="dbSummaryYearTabs" role="tablist" aria-label="Années"></div>
+            <div class="db-summary-body" id="dbSummaryBody"></div>
+        </section>
     </div>
 
     <!-- LOGIN SCRIPT -->
@@ -6528,6 +6847,222 @@
 
         const headerResetAllBtn = document.getElementById('headerResetAllBtn');
         if (headerResetAllBtn) headerResetAllBtn.addEventListener('click', resetAllSearches);
+
+        // ——— Synthèse BDD (bouton bandeau) ———
+        let dbSummarySelectedYear = 'ALL';
+
+        function getRowObservationYear(row) {
+            return parseYearFromJourDate(row?.['jourdateDebut']) || 'Sans année';
+        }
+
+        function buildDbSummaryStats(rows) {
+            const bySource = new Map();
+            const byCadre = new Map();
+            let nationalYes = 0;
+            let nationalNo = 0;
+            const sources = new Set();
+            const cadres = new Set();
+
+            (rows || []).forEach((row) => {
+                const source = String(row?.['source_fichier'] ?? '').trim() || '(non renseigné)';
+                const cadre = String(row?.['Cadre_Acquisition'] ?? '').trim() || '(non renseigné)';
+                const national = isTruthyBoolean(row?.['envoye_national']);
+                sources.add(source);
+                cadres.add(cadre);
+                if (national) nationalYes += 1;
+                else nationalNo += 1;
+
+                if (!bySource.has(source)) {
+                    bySource.set(source, { obs: 0, cadres: new Set(), nationalYes: 0, nationalNo: 0 });
+                }
+                const s = bySource.get(source);
+                s.obs += 1;
+                s.cadres.add(cadre);
+                if (national) s.nationalYes += 1;
+                else s.nationalNo += 1;
+
+                if (!byCadre.has(cadre)) {
+                    byCadre.set(cadre, { obs: 0, sources: new Set(), nationalYes: 0, nationalNo: 0 });
+                }
+                const c = byCadre.get(cadre);
+                c.obs += 1;
+                c.sources.add(source);
+                if (national) c.nationalYes += 1;
+                else c.nationalNo += 1;
+            });
+
+            const sourceRows = Array.from(bySource.entries())
+                .map(([name, v]) => ({
+                    name,
+                    obs: v.obs,
+                    nCadres: v.cadres.size,
+                    nationalYes: v.nationalYes,
+                    nationalNo: v.nationalNo,
+                    pctNational: v.obs ? Math.round((100 * v.nationalYes) / v.obs) : 0
+                }))
+                .sort((a, b) => b.obs - a.obs || a.name.localeCompare(b.name, 'fr'));
+
+            const cadreRows = Array.from(byCadre.entries())
+                .map(([name, v]) => ({
+                    name,
+                    obs: v.obs,
+                    sources: Array.from(v.sources).sort((a, b) => a.localeCompare(b, 'fr')).join(' · '),
+                    nSources: v.sources.size,
+                    nationalYes: v.nationalYes,
+                    nationalNo: v.nationalNo
+                }))
+                .sort((a, b) => b.obs - a.obs || a.name.localeCompare(b.name, 'fr'));
+
+            return {
+                total: rows.length,
+                nSources: sources.size,
+                nCadres: cadres.size,
+                nationalYes,
+                nationalNo,
+                sourceRows,
+                cadreRows
+            };
+        }
+
+        function renderDbSummaryTable(headers, rowsHtml) {
+            return `<div class="db-summary-table-wrap"><table class="db-summary-table"><thead><tr>${headers}</tr></thead><tbody>${rowsHtml || '<tr><td colspan="6">Aucune donnée</td></tr>'}</tbody></table></div>`;
+        }
+
+        function renderDbSummaryBodyForYear(yearKey) {
+            const body = document.getElementById('dbSummaryBody');
+            const subtitle = document.getElementById('dbSummarySubtitle');
+            if (!body) return;
+
+            const rows = (allData || []).filter((row) => {
+                if (yearKey === 'ALL') return true;
+                return getRowObservationYear(row) === yearKey;
+            });
+
+            if (!rows.length) {
+                body.innerHTML = '<div class="db-summary-empty">Aucune observation pour cette année.</div>';
+                if (subtitle) subtitle.textContent = 'Aucune donnée';
+                return;
+            }
+
+            const stats = buildDbSummaryStats(rows);
+            if (subtitle) {
+                const label = yearKey === 'ALL' ? 'toutes années' : yearKey;
+                subtitle.textContent = `${stats.total.toLocaleString('fr-FR')} observations · ${label} · recalculé à l’ouverture`;
+            }
+
+            const sourceHtml = stats.sourceRows.map((r) => `
+                <tr>
+                    <td class="name-cell">${escapeHtml(r.name)}</td>
+                    <td class="num">${r.obs.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.nCadres.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.nationalYes.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.nationalNo.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.pctNational} %</td>
+                </tr>
+            `).join('');
+
+            const cadreHtml = stats.cadreRows.map((r) => `
+                <tr>
+                    <td class="name-cell">${escapeHtml(r.name)}</td>
+                    <td class="num">${r.obs.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.nSources.toLocaleString('fr-FR')}</td>
+                    <td class="sources-cell" title="${escapeHtml(r.sources)}">${escapeHtml(r.sources)}</td>
+                    <td class="num">${r.nationalYes.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.nationalNo.toLocaleString('fr-FR')}</td>
+                    <td class="num">${r.obs ? Math.round((100 * r.nationalYes) / r.obs) : 0} %</td>
+                </tr>
+            `).join('');
+
+            const thNationalYes = '<th class="num th-national-yes" title="Envoyé au national">National ✓</th>';
+            const thNationalNo = '<th class="num th-national-no" title="Non envoyé au national">National ✗</th>';
+            const thNationalPct = '<th class="num" title="Pourcentage envoyé au national">National %</th>';
+
+            body.innerHTML = `
+                <div class="db-summary-kpis">
+                    <div class="db-summary-kpi"><span class="kpi-label">Observations</span><span class="kpi-value">${stats.total.toLocaleString('fr-FR')}</span></div>
+                    <div class="db-summary-kpi"><span class="kpi-label">Sources</span><span class="kpi-value">${stats.nSources.toLocaleString('fr-FR')}</span></div>
+                    <div class="db-summary-kpi"><span class="kpi-label">Cadres</span><span class="kpi-value">${stats.nCadres.toLocaleString('fr-FR')}</span></div>
+                    <div class="db-summary-kpi"><span class="kpi-label">National ✓</span><span class="kpi-value">${stats.nationalYes.toLocaleString('fr-FR')}</span></div>
+                    <div class="db-summary-kpi"><span class="kpi-label">National ✗</span><span class="kpi-value">${stats.nationalNo.toLocaleString('fr-FR')}</span></div>
+                </div>
+                <div class="db-summary-section">
+                    <h3>Par fichier source</h3>
+                    ${renderDbSummaryTable(
+                        `<th>Source fichier</th><th class="num">Obs.</th><th class="num">Cadres</th>${thNationalYes}${thNationalNo}${thNationalPct}`,
+                        sourceHtml
+                    )}
+                </div>
+                <div class="db-summary-section">
+                    <h3>Par cadre d’acquisition</h3>
+                    ${renderDbSummaryTable(
+                        `<th>Cadre d’acquisition</th><th class="num">Obs.</th><th class="num">Sources</th><th>Fichier(s) source</th>${thNationalYes}${thNationalNo}${thNationalPct}`,
+                        cadreHtml
+                    )}
+                </div>
+            `;
+        }
+
+        function renderDbSummaryYearTabs() {
+            const tabsEl = document.getElementById('dbSummaryYearTabs');
+            if (!tabsEl) return;
+
+            const years = Array.from(new Set(
+                (allData || []).map((row) => getRowObservationYear(row)).filter(Boolean)
+            )).sort((a, b) => {
+                if (a === 'Sans année') return 1;
+                if (b === 'Sans année') return -1;
+                return String(b).localeCompare(String(a), 'fr');
+            });
+
+            const keys = ['ALL', ...years];
+            if (!keys.includes(dbSummarySelectedYear)) dbSummarySelectedYear = 'ALL';
+
+            tabsEl.innerHTML = keys.map((key) => {
+                const label = key === 'ALL' ? 'Toutes' : key;
+                const active = key === dbSummarySelectedYear ? ' active' : '';
+                return `<button type="button" class="db-summary-year-tab${active}" data-year="${escapeHtml(key)}" role="tab" aria-selected="${key === dbSummarySelectedYear}">${escapeHtml(label)}</button>`;
+            }).join('');
+
+            tabsEl.querySelectorAll('.db-summary-year-tab').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    dbSummarySelectedYear = btn.getAttribute('data-year') || 'ALL';
+                    renderDbSummaryYearTabs();
+                    renderDbSummaryBodyForYear(dbSummarySelectedYear);
+                });
+            });
+        }
+
+        function openDbSummaryModal() {
+            const overlay = document.getElementById('dbSummaryOverlay');
+            if (!overlay) return;
+            if (!Array.isArray(allData) || allData.length === 0) {
+                showMessage('Les données ne sont pas encore chargées.', 'error');
+                return;
+            }
+            renderDbSummaryYearTabs();
+            renderDbSummaryBodyForYear(dbSummarySelectedYear);
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeDbSummaryModal() {
+            const overlay = document.getElementById('dbSummaryOverlay');
+            if (!overlay) return;
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+        }
+
+        const headerDbSummaryBtn = document.getElementById('headerDbSummaryBtn');
+        if (headerDbSummaryBtn) headerDbSummaryBtn.addEventListener('click', openDbSummaryModal);
+        const dbSummaryClose = document.getElementById('dbSummaryClose');
+        if (dbSummaryClose) dbSummaryClose.addEventListener('click', closeDbSummaryModal);
+        const dbSummaryBackdrop = document.getElementById('dbSummaryBackdrop');
+        if (dbSummaryBackdrop) dbSummaryBackdrop.addEventListener('click', closeDbSummaryModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const overlay = document.getElementById('dbSummaryOverlay');
+            if (overlay && overlay.classList.contains('open')) closeDbSummaryModal();
+        });
 
         resetBtn.addEventListener('click', resetAllSearches);
 
