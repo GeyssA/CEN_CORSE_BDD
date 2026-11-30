@@ -166,3 +166,12 @@ commit;
 
 -- c) Database → Advisors → Security Advisor : toute AUTRE table du schéma public
 --    sans RLS reste lisible avec la clé publique.
+
+
+-- =============================================================================
+-- FACULTATIF — accélérer le référentiel taxon_ref (≈ 690 000 lignes TAXREF)
+-- L'appli n'y lit que les taxons cités dans les observations ; ces index rendent
+-- ces recherches instantanées. Sans danger, à lancer une fois quand vous voulez.
+-- =============================================================================
+-- create index if not exists taxon_ref_scientificnameid_idx    on public.taxon_ref (scientificnameid);
+-- create index if not exists taxon_ref_acceptednameusageid_idx on public.taxon_ref (acceptednameusageid);

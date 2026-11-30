@@ -6233,8 +6233,88 @@
             });
         }
 
+        /**
+         * Récupère dans taxon_ref uniquement les lignes utiles aux observations :
+         *   1. les taxons cités (cdNom / cdRef des observations) ;
+         *   2. tous les membres de leurs groupes « nom accepté » (synonymes, sous-espèces) ;
+         *   3. les noms acceptés eux-mêmes (et leur propre nom accepté, sur 4 niveaux max).
+         * taxon_ref contient tout TAXREF (~690 000 lignes) : le télécharger en entier
+         * bloquait le chargement plusieurs minutes. Ici : quelques requêtes ciblées.
+         * Les recherches faites ensuite (getVernacularForCdNom, groupes…) ne portent que
+         * sur ces identifiants : le résultat est identique à un chargement complet.
+         */
+        async function fetchTaxonRefRowsForIds(seedIds) {
+            const fullColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label, tax_class, tax_order';
+            const baseColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label';
+            let columns = fullColumns;
+            const rowsBySid = new Map();
+            const queriedSid = new Set();
+            const queriedAcc = new Set();
+
+            const fetchIn = async (column, ids) => {
+                const chunks = [];
+                for (let i = 0; i < ids.length; i += 150) chunks.push(ids.slice(i, i + 150));
+                await runWithConcurrency(chunks, 6, async (chunk) => {
+                    let res = await supabaseClient.from(TABLE_NAME_TAXON_REF).select(columns).in(column, chunk);
+                    if (res.error && columns === fullColumns && /does not exist/i.test(res.error.message || '')) {
+                        // tax_class / tax_order absentes de certains imports de taxon_ref
+                        columns = baseColumns;
+                        res = await supabaseClient.from(TABLE_NAME_TAXON_REF).select(columns).in(column, chunk);
+                    }
+                    if (res.error) throw res.error;
+                    (res.data || []).forEach((row) => {
+                        const sid = String(row.scientificnameid ?? row.scientificNameID ?? '').trim();
+                        if (sid && !rowsBySid.has(sid)) rowsBySid.set(sid, row);
+                    });
+                });
+            };
+            const accOf = (row) => {
+                const sid = String(row.scientificnameid ?? row.scientificNameID ?? '').trim();
+                const raw = row.acceptednameusageid ?? row.acceptedNameUsageID;
+                return raw !== null && raw !== undefined && String(raw).trim() !== '' ? String(raw).trim() : sid;
+            };
+
+            let sidToFetch = Array.from(new Set(seedIds));
+            for (let depth = 0; depth < 4; depth++) {
+                sidToFetch = sidToFetch.filter((id) => !queriedSid.has(id));
+                if (sidToFetch.length) {
+                    sidToFetch.forEach((id) => queriedSid.add(id));
+                    await fetchIn('scientificnameid', sidToFetch);
+                }
+                const accToFetch = Array.from(new Set(Array.from(rowsBySid.values()).map(accOf)))
+                    .filter((id) => id && !queriedAcc.has(id));
+                if (accToFetch.length) {
+                    accToFetch.forEach((id) => queriedAcc.add(id));
+                    await fetchIn('acceptednameusageid', accToFetch);
+                }
+                // Noms acceptés dont la ligne n'est pas encore chargée → tour suivant
+                sidToFetch = Array.from(new Set(Array.from(rowsBySid.values()).map(accOf)))
+                    .filter((id) => id && !rowsBySid.has(id) && !queriedSid.has(id));
+                if (!sidToFetch.length && !accToFetch.length) break;
+            }
+
+            // Ordre stable (par identifiant) : même ordre que l'ancien chargement complet trié
+            return Array.from(rowsBySid.values()).sort((a, b) => {
+                const x = Number(a.scientificnameid ?? a.scientificNameID);
+                const y = Number(b.scientificnameid ?? b.scientificNameID);
+                return x - y;
+            });
+        }
+
+        /** Identifiants TAXREF cités par les observations (cdNom + cdRef). */
+        function collectTaxrefIdsFromRows(rows) {
+            const ids = new Set();
+            (rows || []).forEach((row) => {
+                ['cdNom', 'cdRef'].forEach((k) => {
+                    const v = String(row?.[k] ?? '').trim();
+                    if (/^\d+$/.test(v)) ids.add(v);
+                });
+            });
+            return Array.from(ids);
+        }
+
         /** Charge taxon_ref : ids, lien vers taxon accepté, vernaculaire CSV, groupes pour sous-espèces. */
-        async function loadTaxonRefData() {
+        async function loadTaxonRefData(seedIds = [], token = {}) {
             taxonRefScientificIds = new Set();
             taxonRefAcceptedByScientificId = new Map();
             taxonRefAcceptedNameUsageByScientificId = new Map();
@@ -6243,17 +6323,11 @@
             taxonRefGroupLabelById = new Map();
             taxonRefInferredGroupById = new Map();
             taxonRefGroupVernacular = new Map();
-            const fullColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label, tax_class:class, tax_order:order';
-            const baseColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label';
+            if (!seedIds.length) return;
             try {
-                let rows;
-                try {
-                    rows = await fetchAllRowsFromTable(TABLE_NAME_TAXON_REF, { columns: fullColumns, orderBy: 'scientificnameid' });
-                } catch (colErr) {
-                    // Les colonnes class / order n'existent pas dans tous les imports de taxon_ref
-                    if (!/does not exist/i.test(colErr?.message || '')) throw colErr;
-                    rows = await fetchAllRowsFromTable(TABLE_NAME_TAXON_REF, { columns: baseColumns, orderBy: 'scientificnameid' });
-                }
+                const rows = await fetchTaxonRefRowsForIds(seedIds);
+                // Abandonné pour lenteur : ne pas remplir les index au milieu des traitements suivants
+                if (token.abandoned) return;
                 {
                     const data = rows;
                     data.forEach((row) => {
@@ -6466,7 +6540,6 @@
                     return null;
                 });
                 const communesPromise = loadCommunesPolygons();
-                const taxonRefPromise = loadTaxonRefData();
 
                 const [, sinpRows] = await Promise.all([loadTaxonLookup(), sinpPromise]);
 
@@ -6488,12 +6561,27 @@
                     if (id) sinpById.set(id, r);
                 });
 
+                // taxon_ref : uniquement les taxons cités par les observations (requêtes ciblées)
+                const taxonRefToken = { abandoned: false };
+                const taxonRefPromise = loadTaxonRefData(collectTaxrefIdsFromRows(allData), taxonRefToken);
+
                 updateLoadingProgress(88, 'Polygones des communes…');
                 await communesPromise;
                 fillMissingCommunesFromPolygons(allData);
 
                 updateLoadingProgress(90, 'Référentiel taxon_ref...');
-                await taxonRefPromise;
+                let taxonRefTimer = null;
+                await Promise.race([
+                    taxonRefPromise,
+                    new Promise((resolve) => {
+                        taxonRefTimer = setTimeout(() => {
+                            taxonRefToken.abandoned = true;
+                            console.warn('taxon_ref trop lent (> 20 s) : poursuite sans le référentiel');
+                            resolve();
+                        }, 20000);
+                    })
+                ]);
+                clearTimeout(taxonRefTimer);
                 updateLoadingProgress(91, 'Noms vernaculaires (Français, liés taxon_ref)...');
                 await loadVernacularnamesForCdNoms(allData);
                 buildTaxonRefGroupVernacular();
@@ -6501,7 +6589,19 @@
                 updateLoadingProgress(94, 'Vue lisible...');
                 readableById = new Map();
                 readableData = [];
-                const readableRows = await readablePromise;
+                // Filet de sécurité : si la vue est anormalement lente, la conversion locale
+                // (rowToReadable, déjà utilisée en secours) prend le relais au lieu de bloquer l'écran.
+                let readableTimer = null;
+                const readableRows = await Promise.race([
+                    readablePromise,
+                    new Promise((resolve) => {
+                        readableTimer = setTimeout(() => {
+                            console.warn('Vue lisible trop lente (> 25 s) : conversion locale utilisée');
+                            resolve(null);
+                        }, 25000);
+                    })
+                ]);
+                clearTimeout(readableTimer);
                 if (readableRows) {
                     readableRows.forEach(r => {
                         const orig = String(r['IDENTIFIANTORIGINE'] ?? '').trim();
