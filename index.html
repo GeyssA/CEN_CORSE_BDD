@@ -238,6 +238,78 @@
             letter-spacing: 0.02em;
         }
 
+        /* Message de patience + vague de points pendant le chargement */
+        .loading-patience {
+            margin-top: 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Masqué quand une erreur de chargement est affichée */
+        .loading-error:not([hidden]) ~ .loading-patience {
+            display: none;
+        }
+
+        .loading-patience-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 20px;
+        }
+
+        .loading-patience-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #7eb8a8;
+            opacity: 0.35;
+            animation: loadingPatienceWave 1.8s ease-in-out infinite;
+        }
+
+        .loading-patience-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .loading-patience-dots span:nth-child(3) { animation-delay: 0.3s; }
+        .loading-patience-dots span:nth-child(4) { animation-delay: 0.45s; }
+        .loading-patience-dots span:nth-child(5) { animation-delay: 0.6s; }
+
+        @keyframes loadingPatienceWave {
+            0%, 60%, 100% { transform: translateY(0) scale(1); opacity: 0.35; }
+            30% { transform: translateY(-7px) scale(1.4); opacity: 1; }
+        }
+
+        /* Réplique + signature : fondu à chaque changement de réplique */
+        .loading-patience-msg {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .loading-patience-msg.is-switching {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        .loading-patience-text {
+            font-size: 0.86rem;
+            font-style: italic;
+            opacity: 0.85;
+            letter-spacing: 0.01em;
+            max-width: min(420px, 86vw);
+            margin: 0 auto;
+        }
+
+        /* Place réservée en permanence : pas de saut de mise en page à la dernière réplique */
+        .loading-patience-sign {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            opacity: 0.7;
+            letter-spacing: 0.04em;
+            visibility: hidden;
+        }
+
+        .loading-patience-msg.is-signed .loading-patience-sign {
+            visibility: visible;
+        }
+
         .login-bg-shapes {
             position: absolute;
             inset: 0;
@@ -3715,6 +3787,15 @@
                     <button type="button" class="loading-error-btn ghost" id="loadingLogoutBtn">Changer de compte</button>
                 </div>
             </div>
+            <div class="loading-patience">
+                <div class="loading-patience-dots" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="loading-patience-msg" id="loadingPatienceMsg">
+                    <div class="loading-patience-text" id="loadingPatienceText">Cela peut prendre quelques secondes…</div>
+                    <div class="loading-patience-sign">— Arnaud</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -4292,7 +4373,49 @@
             if (statusEl) statusEl.textContent = status;
         }
 
+        // Répliques de l'écran de chargement. `hold` = durée d'affichage (ms) avant la suivante.
+        // La première reste longtemps (chargement normal : on ne voit qu'elle), puis ça s'enchaîne.
+        const LOADING_PATIENCE_LINES = [
+            { text: 'Cela peut prendre quelques secondes…', hold: 10000 },
+            { text: "Bon, j'avoue, c'est un peu lent quand même…", hold: 4000 },
+            { text: "C'est le prix de données sécurisées !", hold: 3500 },
+            { text: "Vous voulez qu'on se fasse voler nos données ?", hold: 3500 },
+            { text: "C'est vraiment ça que vous voulez ?", hold: 3000 },
+            { text: 'Je pense pas.', hold: 2200 },
+            { text: 'Donc soyez patients. Cordialement.', hold: 3500 },
+            { text: 'Et bonne visite !', signed: true }
+        ];
+        let loadingPatienceTimer = null;
+
+        function showLoadingPatienceLine(index) {
+            const box = document.getElementById('loadingPatienceMsg');
+            const textEl = document.getElementById('loadingPatienceText');
+            if (!box || !textEl) return;
+            const line = LOADING_PATIENCE_LINES[index];
+            textEl.textContent = line.text;
+            box.classList.toggle('is-signed', !!line.signed);
+            box.classList.remove('is-switching');
+            if (!line.hold || index + 1 >= LOADING_PATIENCE_LINES.length) return;
+            loadingPatienceTimer = setTimeout(() => {
+                // Fondu sortant, puis réplique suivante
+                box.classList.add('is-switching');
+                loadingPatienceTimer = setTimeout(() => showLoadingPatienceLine(index + 1), 320);
+            }, line.hold);
+        }
+
+        function stopLoadingPatience() {
+            clearTimeout(loadingPatienceTimer);
+            loadingPatienceTimer = null;
+        }
+
+        /** (Re)démarre les répliques depuis la première : appelé à chaque début de chargement. */
+        function startLoadingPatience() {
+            stopLoadingPatience();
+            showLoadingPatienceLine(0);
+        }
+
         function showLoadingError(message) {
+            stopLoadingPatience();
             const box = document.getElementById('loadingError');
             const msg = document.getElementById('loadingErrorMsg');
             if (msg) msg.textContent = message;
@@ -4329,6 +4452,7 @@
 
         // Afficher l'application
         function showApp() {
+            stopLoadingPatience();
             loadingScreen.classList.remove('visible');
             loginScreen.classList.add('hidden');
             appContainer.classList.add('visible');
@@ -4336,6 +4460,7 @@
         }
 
         function showLoginScreen(message) {
+            stopLoadingPatience();
             loadingScreen.classList.remove('visible');
             appContainer.classList.remove('visible');
             document.body.classList.remove('ready');
@@ -6514,6 +6639,7 @@
         // Load all data on start
         async function loadAllData() {
             hideLoadingError();
+            startLoadingPatience();
             updateLoadingProgress(5, 'Connexion à la base de données...');
 
             try {
