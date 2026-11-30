@@ -6689,7 +6689,13 @@
 
                 // taxon_ref : uniquement les taxons cités par les observations (requêtes ciblées)
                 const taxonRefToken = { abandoned: false };
-                const taxonRefPromise = loadTaxonRefData(collectTaxrefIdsFromRows(allData), taxonRefToken);
+                // taxon_ref n'est plus chargé au démarrage : avant le verrouillage RLS, la page n'en
+                // recevait aucune ligne et l'appli fonctionnait sans (noms via vernacularname).
+                // On conserve ce comportement, plus rapide. Mettre LOAD_TAXON_REF = true pour le réactiver.
+                const LOAD_TAXON_REF = false;
+                const taxonRefPromise = LOAD_TAXON_REF
+                    ? loadTaxonRefData(collectTaxrefIdsFromRows(allData), taxonRefToken)
+                    : loadTaxonRefData([], taxonRefToken);
 
                 updateLoadingProgress(88, 'Polygones des communes…');
                 await communesPromise;
