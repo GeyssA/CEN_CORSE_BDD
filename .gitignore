@@ -7,3 +7,24 @@ taxon_ref.csv
 # Optionnel si tes exports sont aussi très gros :
 # vernacularname.txt
 # vernacularname.csv
+
+# DONNÉES D'OBSERVATION BRUTES — ne jamais publier (dépôt GitHub public !)
+# Ces fichiers contiennent des observations (noms d'observateurs, localisations).
+input.csv
+CMR.csv
+CMR_enrichi.csv
+ajout.xlsx
+export_cencorse_*.csv
+*.dbf
+*.gpkg
+communes.geojson
+rapportPOP/
+*.docx
+*.xlsx
+
+# Scripts d'analyse locaux
+_count_no_obs.py
+analyse_doc.py
+
+# Outils locaux
+.claude/

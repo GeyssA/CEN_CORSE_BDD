@@ -6,26 +6,35 @@
     <title>Base de données interne - CEN Corse</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d2137'/%3E%3Cstop offset='100%25' stop-color='%232d5a87'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 40c6-14 10-22 14-22s8 8 14 22' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='22' r='3.2' fill='%232a7a6f'/%3E%3Cpath d='M22 44h20' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' opacity='0.7'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="Logo_CENCorse-removebg-preview.png">
+    <!-- Sécurité : la page ne peut charger du code / envoyer des données qu'aux domaines listés ici.
+         Ajouter un domaine ici si un nouveau fond de carte ou une nouvelle bibliothèque est ajouté. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://www.google.com https://*.gstatic.com https://tile.openstreetmap.org https://server.arcgisonline.com https://*.tile.opentopomap.org https://*.basemaps.cartocdn.com; connect-src 'self' https://yzkgwctbtdmuelrvflrz.supabase.co wss://yzkgwctbtdmuelrvflrz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://yzkgwctbtdmuelrvflrz.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Communes (file://) : script local — fetch JSON est bloqué par le navigateur hors serveur HTTP -->
-    <script src="communes.min.js"></script>
+    <!-- Bibliothèques : versions figées + empreinte d'intégrité (SRI). Si le CDN servait un fichier modifié,
+         le navigateur refuserait de l'exécuter. Pour mettre à jour une version, recalculer l'empreinte :
+         curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+    <!-- communes.min.js (2,2 Mo) n'est plus chargé ici : il est injecté après connexion par loadCommunesPolygons(),
+         en parallèle du téléchargement des observations (l'écran de connexion s'affiche donc plus vite). -->
     <!-- Pas de taxon-lookup.min.js ici : fichier énorme (~100 Mo+) bloque tout l’affichage.
          Les taxons sont chargés en async via taxon-lookup.min.json dans loadTaxonLookup(). -->
     <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
-    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.css" integrity="sha384-NZLkVuBRMEeB4VeZz27WwTRvlhec30biQ8Xx7zG7JJnkvEKRg5qi6BNbEXo9ydwv" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.js" integrity="sha384-JP5UPxIO2Tm2o79Fb0tGYMa44jkWar53aBoCbd8ah0+LcCDoohTIYr+zIXyfGIJN" crossorigin="anonymous"></script>
     <!-- Proj4 pour conversion Lambert 93 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/proj4@2.9.0/dist/proj4.js" integrity="sha384-U14wzrePlI+UpXk1Jpe45fK/C0yeI7rtwKzi9eM3Lj7LYjXlHNy0YacuWZIk7Hic" crossorigin="anonymous"></script>
     <!-- Leaflet MarkerCluster -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
-    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" integrity="sha384-lPzjPsFQL6te2x+VxmV6q1DpRxpRk0tmnl2cpwAO5y04ESyc752tnEWPKDfl1olr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" integrity="sha384-5kMSQJ6S4Qj5i09mtMNrWpSi8iXw230pKU76xTmrpezGnNJQzj0NzXjQLLg+jE7k" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js" integrity="sha384-RLIyj5q1b5XJTn0tqUhucRZe40nFTocRP91R/NkRJHwAe4XxnTV77FXy/vGLiec2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
     <style>
         :root {
             --primary: #163552;
@@ -301,23 +310,49 @@
             line-height: 1.45;
         }
 
-        .login-input-group {
+        #loginForm {
+            text-align: left;
+        }
+
+        .login-field {
+            margin-bottom: 1rem;
+        }
+
+        .login-field[hidden] {
+            display: none;
+        }
+
+        .login-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 0 0 0.4rem 0.15rem;
+            letter-spacing: 0.01em;
+        }
+
+        .login-password-wrap {
             position: relative;
-            margin-bottom: 1.35rem;
         }
 
         .login-input {
             width: 100%;
-            padding: 1rem 1.25rem;
-            font-size: 1.15rem;
-            font-family: var(--font-mono);
-            letter-spacing: 0.35em;
-            text-align: center;
+            padding: 0.85rem 1rem;
+            font-size: 0.98rem;
+            font-family: var(--font-ui);
             border: 1.5px solid var(--border);
-            border-radius: 14px;
+            border-radius: 12px;
             background: var(--bg-elevated);
             color: var(--text-primary);
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .login-password-wrap .login-input {
+            padding-right: 3rem;
+        }
+
+        .login-input::placeholder {
+            color: #9aabbd;
         }
 
         .login-input:focus {
@@ -332,6 +367,115 @@
             animation: shake 0.4s ease-in-out;
         }
 
+        .login-toggle-pw {
+            position: absolute;
+            top: 50%;
+            right: 0.45rem;
+            transform: translateY(-50%);
+            width: 2.2rem;
+            height: 2.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        .login-toggle-pw:hover {
+            color: var(--primary);
+            background: rgba(22, 53, 82, 0.06);
+        }
+
+        .login-toggle-pw:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        .login-toggle-pw svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .login-toggle-pw[aria-pressed="true"] {
+            color: var(--primary);
+        }
+
+        .login-btn-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: loginSpin 0.7s linear infinite;
+        }
+
+        .login-btn.is-busy {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .login-btn.is-busy .login-btn-spinner {
+            display: inline-block;
+        }
+
+        @keyframes loginSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-error {
+            margin: 1.25rem auto 0;
+            max-width: min(420px, 86vw);
+            padding: 1rem 1.1rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .loading-error[hidden] {
+            display: none;
+        }
+
+        .loading-error-msg {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 0.85rem;
+        }
+
+        .loading-error-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .loading-error-btn {
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: #fff;
+            color: var(--primary-dark);
+            cursor: pointer;
+        }
+
+        .loading-error-btn.ghost {
+            background: transparent;
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .loading-error-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-8px); }
@@ -340,17 +484,27 @@
 
         .login-btn {
             width: 100%;
-            padding: 1rem;
+            margin-top: 0.4rem;
+            padding: 0.95rem;
             font-size: 1rem;
             font-weight: 600;
             font-family: inherit;
             color: white;
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
             border: none;
-            border-radius: 14px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease, opacity 0.2s ease;
             box-shadow: 0 8px 24px rgba(22, 53, 82, 0.28);
+        }
+
+        .login-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 8px 24px rgba(22, 53, 82, 0.28), 0 0 0 3px rgba(42, 86, 128, 0.35);
         }
 
         .login-btn:hover {
@@ -364,21 +518,37 @@
 
         .login-error {
             color: var(--danger);
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            opacity: 0;
-            transition: opacity 0.2s ease;
+            background: var(--danger-bg);
+            border: 1px solid rgba(185, 28, 28, 0.18);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            text-align: center;
+            margin-top: 0.9rem;
+            padding: 0.55rem 0.75rem;
+            display: none;
         }
 
         .login-error.visible {
-            opacity: 1;
+            display: block;
+            animation: fadeInUp 0.25s var(--ease-out);
         }
 
         .login-footer {
-            margin-top: 1.75rem;
+            margin-top: 1.5rem;
             font-size: 0.72rem;
             color: var(--text-muted);
             letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .login-footer svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
         }
 
         /* App container hidden by default */
@@ -612,6 +782,11 @@
         .header-reset-btn:focus-visible {
             outline: 2px solid #fff;
             outline-offset: 2px;
+        }
+
+        .header-logout-btn:hover {
+            background: rgba(185, 28, 28, 0.42);
+            border-color: rgba(255, 255, 255, 0.75);
         }
 
         .header-reset-btn svg {
@@ -3532,7 +3707,14 @@
             <div class="loading-bar-container">
                 <div class="loading-bar" id="loading-bar"></div>
             </div>
-            <div class="loading-status" id="loading-status">Initialisation...</div>
+            <div class="loading-status" id="loading-status" aria-live="polite">Initialisation...</div>
+            <div class="loading-error" id="loadingError" hidden>
+                <p class="loading-error-msg" id="loadingErrorMsg"></p>
+                <div class="loading-error-actions">
+                    <button type="button" class="loading-error-btn" id="loadingRetryBtn">Réessayer</button>
+                    <button type="button" class="loading-error-btn ghost" id="loadingLogoutBtn">Changer de compte</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -3549,20 +3731,42 @@
             <img src="Logo_CENCorse-removebg-preview.png" alt="Logo CEN Corse" class="login-logo">
             <h1 class="login-title">Accès restreint</h1>
             <p class="login-subtitle">Observatoire naturaliste — Conservatoire d'espaces naturels de Corse</p>
-            <form id="loginForm">
-                <div class="login-input-group">
-                    <input type="password" 
-                           id="accessCode" 
-                           class="login-input" 
-                           placeholder="• • • • •"
-                           maxlength="5"
-                           autocomplete="off"
-                           inputmode="numeric">
+            <form id="loginForm" novalidate onsubmit="return false;">
+                <div class="login-field" id="loginEmailField">
+                    <label for="loginEmail" class="login-label">Adresse e-mail</label>
+                    <input type="email"
+                           id="loginEmail"
+                           class="login-input"
+                           placeholder="prenom.nom@exemple.org"
+                           autocomplete="username"
+                           autocapitalize="off"
+                           spellcheck="false"
+                           required>
                 </div>
-                <button type="submit" class="login-btn">Accéder à la base</button>
-                <p class="login-error" id="loginError">Code d'accès incorrect</p>
+                <div class="login-field">
+                    <label for="loginPassword" class="login-label" id="loginPasswordLabel">Mot de passe</label>
+                    <div class="login-password-wrap">
+                        <input type="password"
+                               id="loginPassword"
+                               class="login-input"
+                               placeholder="••••••••••"
+                               autocomplete="current-password"
+                               required>
+                        <button type="button" class="login-toggle-pw" id="loginTogglePw" aria-label="Afficher le mot de passe" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn" id="loginSubmit">
+                    <span class="login-btn-label">Accéder à la base</span>
+                    <span class="login-btn-spinner" aria-hidden="true"></span>
+                </button>
+                <p class="login-error" id="loginError" role="alert" aria-live="assertive"></p>
             </form>
-            <p class="login-footer">Conservatoire d'Espaces Naturels de Corse</p>
+            <p class="login-footer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                Connexion chiffrée · accès réservé à l'équipe du CEN Corse
+            </p>
         </div>
     </div>
 
@@ -3626,6 +3830,14 @@
                         <polyline points="3 4 3 10 9 10"></polyline>
                     </svg>
                     <span class="reset-label">Reset</span>
+                </button>
+                <button type="button" class="header-reset-btn header-logout-btn" id="headerLogoutBtn" title="Se déconnecter" aria-label="Se déconnecter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span class="reset-label">Sortir</span>
                 </button>
             </div>
         </div>
@@ -4019,17 +4231,58 @@
 
     <!-- LOGIN SCRIPT -->
     <script>
-        const ACCESS_CODE = '20290';
-        const SESSION_KEY = 'cencorse_access';
+        /* =====================================================================
+           AUTHENTIFICATION — Supabase Auth (vérification côté serveur)
+           ---------------------------------------------------------------------
+           L'ancien code d'accès était comparé dans le navigateur : il était lisible
+           dans le code source et ne protégeait pas les données (la clé « anon »
+           permettait de lire toute la base sans passer par cet écran).
+           Désormais :
+             • l'identifiant / mot de passe est vérifié par Supabase ;
+             • les requêtes partent avec le jeton de l'utilisateur connecté ;
+             • les règles RLS (supabase/securite_rls.sql) refusent toute lecture
+               sans compte autorisé.
+           MODE « CODE D'ÉQUIPE » : l'équipe ne tape que le code.
+             • Derrière, un unique compte Supabase « bdd-equipe@cen-corse.org »
+               (identifiant technique, jamais affiché ; la boîte mail n'a pas
+               besoin d'exister). Le code d'équipe = le mot de passe de ce compte.
+             • Le même identifiant figure dans supabase/securite_rls.sql : ne pas
+               le changer à un seul endroit.
+           Pour passer à des comptes individuels (e-mail + mot de passe) : mettre ''.
+           ===================================================================== */
+        const SHARED_ACCOUNT_EMAIL = 'bdd-equipe@cen-corse.org';
+
+        const SUPABASE_URL = 'https://yzkgwctbtdmuelrvflrz.supabase.co';
+        // Clé publique « anon » : elle est faite pour être visible. La protection repose sur RLS + Auth.
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6a2d3Y3RidGRtdWVscnZmbHJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ2MDk5NzYsImV4cCI6MjA4MDE4NTk3Nn0.U62M1GiFSsr3e44beKdUS5FWsS7ch2O43KXicGGri8w';
+        // Session conservée le temps de l'onglet (sessionStorage) : fermer l'onglet = déconnexion.
+        const AUTH_STORAGE_KEY = 'cencorse-auth';
 
         const loadingScreen = document.getElementById('loading-screen');
         const loginScreen = document.getElementById('loginScreen');
         const appContainer = document.getElementById('appContainer');
         const loginForm = document.getElementById('loginForm');
-        const accessCodeInput = document.getElementById('accessCode');
+        const loginEmailField = document.getElementById('loginEmailField');
+        const loginEmailInput = document.getElementById('loginEmail');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const loginPasswordLabel = document.getElementById('loginPasswordLabel');
+        const loginSubmitBtn = document.getElementById('loginSubmit');
+        const loginTogglePw = document.getElementById('loginTogglePw');
         const loginError = document.getElementById('loginError');
 
         let dataLoaded = false;
+        let currentSession = null;
+        let dataLoadStarted = false;
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                storage: window.sessionStorage,
+                storageKey: AUTH_STORAGE_KEY,
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: false
+            }
+        });
 
         // Mettre à jour la barre de progression
         function updateLoadingProgress(percent, status) {
@@ -4039,14 +4292,40 @@
             if (statusEl) statusEl.textContent = status;
         }
 
-        // Vérifier si session existante au chargement
-        (function() {
-            if (sessionStorage.getItem(SESSION_KEY) === 'granted') {
-                // Session existante → cacher login, montrer loading
-                loginScreen.classList.add('hidden');
-                loadingScreen.classList.add('visible');
-            }
-        })();
+        function showLoadingError(message) {
+            const box = document.getElementById('loadingError');
+            const msg = document.getElementById('loadingErrorMsg');
+            if (msg) msg.textContent = message;
+            if (box) box.hidden = false;
+            const bar = document.getElementById('loading-bar');
+            if (bar) bar.style.width = '0%';
+            const statusEl = document.getElementById('loading-status');
+            if (statusEl) statusEl.textContent = '';
+        }
+
+        function hideLoadingError() {
+            const box = document.getElementById('loadingError');
+            if (box) box.hidden = true;
+        }
+
+        function hasStoredSession() {
+            try { return !!sessionStorage.getItem(AUTH_STORAGE_KEY); } catch (e) { return false; }
+        }
+
+        // Session probablement active → on évite le flash de l'écran de connexion
+        if (hasStoredSession()) {
+            loginScreen.classList.add('hidden');
+            loadingScreen.classList.add('visible');
+        }
+
+        if (SHARED_ACCOUNT_EMAIL) {
+            loginEmailField.hidden = true;
+            loginEmailInput.required = false;
+            // Renseigné (mais caché) pour que les gestionnaires de mots de passe associent bien le code
+            loginEmailInput.value = SHARED_ACCOUNT_EMAIL;
+            loginPasswordLabel.textContent = "Code d'accès de l'équipe";
+            loginPasswordInput.placeholder = "Code d'accès";
+        }
 
         // Afficher l'application
         function showApp() {
@@ -4056,43 +4335,151 @@
             document.body.classList.add('ready');
         }
 
-        // Soumission du code d'accès
-        loginForm.addEventListener('submit', function(e) {
+        function showLoginScreen(message) {
+            loadingScreen.classList.remove('visible');
+            appContainer.classList.remove('visible');
+            document.body.classList.remove('ready');
+            loginScreen.classList.remove('hidden');
+            if (message) setLoginError(message);
+            setTimeout(() => (SHARED_ACCOUNT_EMAIL || loginEmailInput.value ? loginPasswordInput : loginEmailInput).focus(), 50);
+        }
+
+        function setLoginError(message) {
+            loginError.textContent = message || '';
+            loginError.classList.toggle('visible', !!message);
+        }
+
+        function setLoginBusy(busy) {
+            loginSubmitBtn.classList.toggle('is-busy', busy);
+            loginSubmitBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+            loginSubmitBtn.querySelector('.login-btn-label').textContent = busy ? 'Connexion…' : 'Accéder à la base';
+        }
+
+        function translateAuthError(error) {
+            const msg = String(error?.message || '').toLowerCase();
+            const status = error?.status;
+            if (status === 429 || msg.includes('rate limit') || msg.includes('too many')) {
+                return 'Trop de tentatives. Patientez quelques minutes avant de réessayer.';
+            }
+            if (msg.includes('invalid login credentials') || msg.includes('invalid_grant')) {
+                return SHARED_ACCOUNT_EMAIL ? "Code d'accès incorrect." : 'Adresse e-mail ou mot de passe incorrect.';
+            }
+            if (msg.includes('email not confirmed')) {
+                return "Compte non activé : l'adresse e-mail n'a pas encore été confirmée.";
+            }
+            if (msg.includes('failed to fetch') || msg.includes('network')) {
+                return 'Impossible de joindre le serveur. Vérifiez votre connexion Internet.';
+            }
+            return 'Connexion impossible : ' + (error?.message || 'erreur inconnue');
+        }
+
+        // Anti-martèlement côté client (le vrai blocage est fait par Supabase côté serveur)
+        let loginFailures = 0;
+        let loginLockedUntil = 0;
+
+        async function handleLoginSubmit(e) {
             e.preventDefault();
-            
-            if (accessCodeInput.value === ACCESS_CODE) {
-                sessionStorage.setItem(SESSION_KEY, 'granted');
-                loginScreen.classList.add('hidden');
-                loadingScreen.classList.add('visible');
-                
-                // Démarrer le chargement des données
+            if (loginSubmitBtn.classList.contains('is-busy')) return;
+
+            const now = Date.now();
+            if (now < loginLockedUntil) {
+                setLoginError(`Trop d'essais. Réessayez dans ${Math.ceil((loginLockedUntil - now) / 1000)} s.`);
+                return;
+            }
+
+            const email = (SHARED_ACCOUNT_EMAIL || loginEmailInput.value).trim();
+            const password = loginPasswordInput.value;
+            if (!email || !password) {
+                setLoginError(SHARED_ACCOUNT_EMAIL ? "Saisissez le code d'accès." : 'Saisissez votre e-mail et votre mot de passe.');
+                (!email ? loginEmailInput : loginPasswordInput).classList.add('error');
+                return;
+            }
+
+            setLoginError('');
+            setLoginBusy(true);
+            let result;
+            try {
+                result = await supabaseClient.auth.signInWithPassword({ email, password });
+            } catch (err) {
+                result = { error: err };
+            }
+            setLoginBusy(false);
+
+            if (result.error || !result.data?.session) {
+                loginFailures += 1;
+                if (loginFailures >= 5) {
+                    loginLockedUntil = Date.now() + Math.min(300, 15 * 2 ** (loginFailures - 5)) * 1000;
+                }
+                loginPasswordInput.classList.add('error');
+                setTimeout(() => loginPasswordInput.classList.remove('error'), 400);
+                loginPasswordInput.select();
+                setLoginError(translateAuthError(result.error));
+                return;
+            }
+
+            loginFailures = 0;
+            loginPasswordInput.value = '';
+            onAuthenticated(result.data.session);
+        }
+
+        function onAuthenticated(session) {
+            currentSession = session;
+            const btn = document.getElementById('headerLogoutBtn');
+            if (btn && session?.user?.email && !SHARED_ACCOUNT_EMAIL) {
+                btn.title = `Se déconnecter (${session.user.email})`;
+            }
+            loginScreen.classList.add('hidden');
+            loadingScreen.classList.add('visible');
+            hideLoadingError();
+            if (!dataLoadStarted) {
+                dataLoadStarted = true;
                 loadAllData();
-            } else {
-                accessCodeInput.classList.add('error');
-                loginError.classList.add('visible');
-                setTimeout(function() {
-                    accessCodeInput.classList.remove('error');
-                }, 400);
+            }
+        }
+
+        async function signOutAndReload() {
+            try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) { /* session déjà expirée */ }
+            try { sessionStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) { /* ignore */ }
+            // Recharger purge toutes les données de la mémoire du navigateur
+            window.location.reload();
+        }
+
+        loginForm.addEventListener('submit', handleLoginSubmit);
+        [loginEmailInput, loginPasswordInput].forEach((input) => {
+            input.addEventListener('input', () => {
+                input.classList.remove('error');
+                setLoginError('');
+            });
+        });
+        loginTogglePw.addEventListener('click', () => {
+            const show = loginPasswordInput.type === 'password';
+            loginPasswordInput.type = show ? 'text' : 'password';
+            loginTogglePw.setAttribute('aria-pressed', show ? 'true' : 'false');
+            loginTogglePw.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            loginPasswordInput.focus();
+        });
+        document.getElementById('headerLogoutBtn')?.addEventListener('click', signOutAndReload);
+        document.getElementById('loadingLogoutBtn')?.addEventListener('click', signOutAndReload);
+        document.getElementById('loadingRetryBtn')?.addEventListener('click', () => {
+            hideLoadingError();
+            loadAllData();
+        });
+
+        // Session expirée / révoquée → retour à l'écran de connexion
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT' && currentSession) {
+                currentSession = null;
+                window.location.reload();
+            } else if (session) {
+                currentSession = session;
             }
         });
-
-        // Effacer l'erreur quand on tape
-        accessCodeInput.addEventListener('input', function() {
-            loginError.classList.remove('visible');
-        });
-
-        // Configuration Supabase
-        const SUPABASE_URL = 'https://yzkgwctbtdmuelrvflrz.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6a2d3Y3RidGRtdWVscnZmbHJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ2MDk5NzYsImV4cCI6MjA4MDE4NTk3Nn0.U62M1GiFSsr3e44beKdUS5FWsS7ch2O43KXicGGri8w';
         const TABLE_NAME_SINP = 'CENCORSE_BDD';
         const TABLE_NAME_READABLE = 'cen_corse_lisible';
         /** Noms vernaculaires TaxRef : colonne id = même référence que cdNom (scientificNameID) */
         const TABLE_NAME_VERNACULAR = 'vernacularname';
         /** Référentiel importé depuis taxon_ref.csv : colonne scientificnameid */
         const TABLE_NAME_TAXON_REF = 'taxon_ref';
-
-        // Initialiser Supabase
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // Colonnes à masquer dans la visualisation (mais présentes dans l'export CSV)
         const HIDDEN_COLUMNS = [
@@ -5665,32 +6052,88 @@
             resultsInfo.textContent = '';
         }
 
-        async function fetchAllRowsFromTable(tableName, estimatedTotal, progressStart, progressSpan, label) {
-            let allResults = [];
-            let from = 0;
-            const batchSize = 1000;
-            let hasMore = true;
+        /**
+         * Télécharge toutes les lignes d'une table / vue Supabase.
+         * 1re page avec le total (count), puis les pages restantes EN PARALLÈLE
+         * (≈ 6× plus rapide que la boucle séquentielle d'origine).
+         * `orderBy` garantit un découpage stable des pages (sans ORDER BY, Postgres
+         * ne garantit pas que deux requêtes paginées renvoient le même ordre).
+         */
+        async function fetchAllRowsFromTable(tableName, options = {}) {
+            const {
+                orderBy = null,
+                columns = '*',
+                batchSize = 1000,
+                concurrency = 6,
+                onProgress = null
+            } = options;
 
-            while (hasMore) {
-                const { data, error } = await supabaseClient
-                    .from(tableName)
-                    .select('*')
-                    .range(from, from + batchSize - 1);
+            const runPage = async (from, withCount) => {
+                let lastError = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    let q = supabaseClient
+                        .from(tableName)
+                        .select(columns, withCount ? { count: 'exact' } : undefined);
+                    if (orderBy) q = q.order(orderBy, { ascending: true, nullsFirst: false });
+                    const res = await q.range(from, from + batchSize - 1);
+                    if (!res.error) return res;
+                    lastError = res.error;
+                    // Erreurs définitives (droits, colonne absente…) : inutile d'insister
+                    const st = Number(res.status || 0);
+                    if (st >= 400 && st < 500 && st !== 408 && st !== 429) break;
+                    await new Promise(r => setTimeout(r, 400 * (attempt + 1)));
+                }
+                throw lastError;
+            };
 
-                if (error) throw error;
+            const first = await runPage(0, true);
+            const firstRows = first.data || [];
+            const total = Number.isFinite(first.count) ? first.count : null;
+            let loaded = firstRows.length;
+            if (onProgress) onProgress(loaded, total);
+            if (firstRows.length < batchSize) return firstRows;
 
-                if (data && data.length > 0) {
-                    allResults = allResults.concat(data);
+            const pages = [firstRows];
+            if (total !== null) {
+                const pageCount = Math.ceil(total / batchSize);
+                let nextPage = 1;
+                const worker = async () => {
+                    while (nextPage < pageCount) {
+                        const pageIdx = nextPage++;
+                        const { data } = await runPage(pageIdx * batchSize, false);
+                        pages[pageIdx] = data || [];
+                        loaded += pages[pageIdx].length;
+                        if (onProgress) onProgress(loaded, total);
+                    }
+                };
+                const workers = Math.max(1, Math.min(concurrency, pageCount - 1));
+                await Promise.all(Array.from({ length: workers }, worker));
+            } else {
+                // Total inconnu : repli séquentiel
+                let from = batchSize;
+                while (true) {
+                    const { data } = await runPage(from, false);
+                    if (!data || data.length === 0) break;
+                    pages.push(data);
+                    loaded += data.length;
+                    if (onProgress) onProgress(loaded, null);
+                    if (data.length < batchSize) break;
                     from += batchSize;
-                    const progress = Math.min(progressStart + progressSpan, (allResults.length / estimatedTotal) * progressSpan + progressStart);
-                    updateLoadingProgress(progress, `${allResults.length.toLocaleString('fr-FR')} ${label}...`);
-                    if (data.length < batchSize) hasMore = false;
-                } else {
-                    hasMore = false;
                 }
             }
+            return pages.flat();
+        }
 
-            return allResults;
+        /** Exécute des tâches async avec un nombre limité en parallèle. */
+        async function runWithConcurrency(items, limit, task) {
+            let next = 0;
+            const worker = async () => {
+                while (next < items.length) {
+                    const i = next++;
+                    await task(items[i], i);
+                }
+            };
+            await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
         }
 
         /** Harmonise les variantes « reptiles » avec le même style que Amphibiens, Oiseaux… */
@@ -5800,20 +6243,19 @@
             taxonRefGroupLabelById = new Map();
             taxonRefInferredGroupById = new Map();
             taxonRefGroupVernacular = new Map();
-            let from = 0;
-            const batchSize = 1000;
-            let hasMore = true;
+            const fullColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label, tax_class:class, tax_order:order';
+            const baseColumns = 'scientificnameid, acceptednameusageid, vernacularname, group_label';
             try {
-                while (hasMore) {
-                    const { data, error } = await supabaseClient
-                        .from(TABLE_NAME_TAXON_REF)
-                        .select('scientificnameid, acceptednameusageid, vernacularname, group_label, tax_class:class, tax_order:order')
-                        .range(from, from + batchSize - 1);
-                    if (error) throw error;
-                    if (!data || data.length === 0) {
-                        hasMore = false;
-                        break;
-                    }
+                let rows;
+                try {
+                    rows = await fetchAllRowsFromTable(TABLE_NAME_TAXON_REF, { columns: fullColumns, orderBy: 'scientificnameid' });
+                } catch (colErr) {
+                    // Les colonnes class / order n'existent pas dans tous les imports de taxon_ref
+                    if (!/does not exist/i.test(colErr?.message || '')) throw colErr;
+                    rows = await fetchAllRowsFromTable(TABLE_NAME_TAXON_REF, { columns: baseColumns, orderBy: 'scientificnameid' });
+                }
+                {
+                    const data = rows;
                     data.forEach((row) => {
                         const sid = String(row.scientificnameid ?? row.scientificNameID ?? '').trim();
                         if (!sid) return;
@@ -5843,8 +6285,6 @@
                             taxonRefVernacularById.set(sid, normalizeVernacular(first));
                         }
                     });
-                    from += batchSize;
-                    if (data.length < batchSize) hasMore = false;
                 }
             } catch (e) {
                 console.warn('Table taxon_ref :', e.message || e);
@@ -5937,28 +6377,37 @@
             const idList = collectExpandedVernacularIdList(Array.from(seeds));
             if (idList.length === 0) return;
             const chunkSize = 100;
+            const chunks = [];
             for (let i = 0; i < idList.length; i += chunkSize) {
-                const chunk = idList.slice(i, i + chunkSize).map((x) => parseInt(x, 10));
-                try {
-                    const { data, error } = await supabaseClient
-                        .from(TABLE_NAME_VERNACULAR)
-                        .select('id, vernacularName')
-                        .eq('language', 'Français')
-                        .in('id', chunk);
-                    if (error) throw error;
-                    (data || []).forEach((row) => {
-                        const id = String(row.id);
-                        const raw = String(row.vernacularName ?? row.vernacularname ?? '').trim();
-                        if (!raw) return;
-                        const first = raw.split(',')[0].trim();
-                        const vn = normalizeVernacular(first);
-                        if (vn && !vernacularByCdNom.has(id)) vernacularByCdNom.set(id, vn);
-                    });
-                } catch (e) {
-                    console.warn('Table vernacularname :', e.message || e);
-                    break;
-                }
+                chunks.push(idList.slice(i, i + chunkSize).map((x) => parseInt(x, 10)).filter(Number.isFinite));
             }
+            // Les lots sont indépendants : requêtes en parallèle, résultats fusionnés dans l'ordre des lots
+            const results = new Array(chunks.length);
+            let failed = false;
+            await runWithConcurrency(chunks, 6, async (chunk, idx) => {
+                if (failed || chunk.length === 0) return;
+                const { data, error } = await supabaseClient
+                    .from(TABLE_NAME_VERNACULAR)
+                    .select('id, vernacularName')
+                    .eq('language', 'Français')
+                    .in('id', chunk);
+                if (error) {
+                    failed = true;
+                    console.warn('Table vernacularname :', error.message || error);
+                    return;
+                }
+                results[idx] = data || [];
+            });
+            results.forEach((data) => {
+                (data || []).forEach((row) => {
+                    const id = String(row.id);
+                    const raw = String(row.vernacularName ?? row.vernacularname ?? '').trim();
+                    if (!raw) return;
+                    const first = raw.split(',')[0].trim();
+                    const vn = normalizeVernacular(first);
+                    if (vn && !vernacularByCdNom.has(id)) vernacularByCdNom.set(id, vn);
+                });
+            });
         }
 
         // DOM Elements
@@ -5990,22 +6439,44 @@
 
         // Load all data on start
         async function loadAllData() {
+            hideLoadingError();
             updateLoadingProgress(5, 'Connexion à la base de données...');
-            
+
             try {
-                updateLoadingProgress(8, 'Référentiel taxonomique TaxRef (groupes, noms)…');
-                await loadTaxonLookup();
+                // Tous les téléchargements démarrent en même temps ; les traitements
+                // ci-dessous conservent l'ordre (et les dépendances) d'origine.
+                const tableProgress = { sinp: [0, null], readable: [0, null] };
+                const reportTableProgress = () => {
+                    const loadedRows = tableProgress.sinp[0] + tableProgress.readable[0];
+                    const totals = [tableProgress.sinp[1], tableProgress.readable[1]];
+                    const expected = totals.every(Number.isFinite) ? totals[0] + totals[1] : null;
+                    const pct = expected ? 10 + Math.min(1, loadedRows / Math.max(1, expected)) * 75 : 10;
+                    updateLoadingProgress(pct, `${tableProgress.sinp[0].toLocaleString('fr-FR')} observations chargées…`);
+                };
+                const sinpPromise = fetchAllRowsFromTable(TABLE_NAME_SINP, {
+                    orderBy: 'id',
+                    onProgress: (n, t) => { tableProgress.sinp = [n, t]; reportTableProgress(); }
+                });
+                const readablePromise = fetchAllRowsFromTable(TABLE_NAME_READABLE, {
+                    orderBy: 'IDENTIFIANTORIGINE',
+                    onProgress: (n, t) => { tableProgress.readable = [n, t]; reportTableProgress(); }
+                }).catch((readableError) => {
+                    console.warn('Vue lisible indisponible, fallback local:', readableError?.message || readableError);
+                    tableProgress.readable = [0, 0];
+                    return null;
+                });
+                const communesPromise = loadCommunesPolygons();
+                const taxonRefPromise = loadTaxonRefData();
 
-                const estimatedTotal = 20000;
-                const sinpRows = await fetchAllRowsFromTable(
-                    TABLE_NAME_SINP,
-                    estimatedTotal,
-                    10,
-                    70,
-                    'observations SINP chargées'
-                );
+                const [, sinpRows] = await Promise.all([loadTaxonLookup(), sinpPromise]);
 
-                updateLoadingProgress(90, 'Préparation des données...');
+                if (!sinpRows || sinpRows.length === 0) {
+                    const err = new Error('NO_ROWS');
+                    err.code = 'NO_ROWS';
+                    throw err;
+                }
+
+                updateLoadingProgress(86, 'Préparation des données...');
 
                 allData = sinpRows.map(sanitizeSinpRow);
                 filteredData = applyObservationVisibilityFilter([...allData]);
@@ -6017,27 +6488,21 @@
                     if (id) sinpById.set(id, r);
                 });
 
-                updateLoadingProgress(86, 'Polygones des communes…');
-                await loadCommunesPolygons();
+                updateLoadingProgress(88, 'Polygones des communes…');
+                await communesPromise;
                 fillMissingCommunesFromPolygons(allData);
 
-                updateLoadingProgress(89, 'Référentiel taxon_ref...');
-                await loadTaxonRefData();
+                updateLoadingProgress(90, 'Référentiel taxon_ref...');
+                await taxonRefPromise;
                 updateLoadingProgress(91, 'Noms vernaculaires (Français, liés taxon_ref)...');
                 await loadVernacularnamesForCdNoms(allData);
                 buildTaxonRefGroupVernacular();
 
-                updateLoadingProgress(93, 'Chargement vue lisible...');
+                updateLoadingProgress(94, 'Vue lisible...');
                 readableById = new Map();
                 readableData = [];
-                try {
-                    const readableRows = await fetchAllRowsFromTable(
-                        TABLE_NAME_READABLE,
-                        estimatedTotal,
-                        93,
-                        6,
-                        'lignes lisibles chargées'
-                    );
+                const readableRows = await readablePromise;
+                if (readableRows) {
                     readableRows.forEach(r => {
                         const orig = String(r['IDENTIFIANTORIGINE'] ?? '').trim();
                         const cd = String(r['cdNom'] ?? r['CDNOM'] ?? '').trim();
@@ -6051,8 +6516,6 @@
                         }
                         if (orig) readableById.set(orig, r);
                     });
-                } catch (readableError) {
-                    console.warn('Vue lisible indisponible, fallback local:', readableError.message);
                 }
 
                 // Toujours une ligne lisible par observation SINP (même sans identifiantOrigine)
@@ -6102,6 +6565,7 @@
                     columns = Object.keys(allData[0]);
                     // Filtrer les colonnes pour l'affichage (insensible à la casse)
                     displayColumns = columns.filter(col => {
+                        if (String(col).startsWith('__')) return false; // colonnes techniques internes (__idx…)
                         const colLower = col.toLowerCase();
                         return !HIDDEN_COLUMNS.some(hidden => hidden.toLowerCase() === colLower);
                     });
@@ -6113,24 +6577,37 @@
 
                 updateLoadingProgress(100, 'Prêt !');
                 dataLoaded = true;
-                
-                // Afficher l'app si session active
+
+                // Afficher l'app (plus de délai artificiel de 500 ms).
+                // setTimeout et non requestAnimationFrame : ce dernier est suspendu si l'onglet est en arrière-plan.
                 setTimeout(function() {
-                    if (sessionStorage.getItem(SESSION_KEY) === 'granted') {
-                        showApp();
-                        updateViewModeHint();
-                        updateNoObservationToggle();
-                        applyFilters();
-                        populateAnalyticsYears();
-                        setupAnalyticsControls();
-                        refreshAnalytics();
-                    }
-                }, 500);
+                    if (!currentSession) return;
+                    showApp();
+                    updateViewModeHint();
+                    updateNoObservationToggle();
+                    applyFilters();
+                    populateAnalyticsYears();
+                    setupAnalyticsControls();
+                    // Les figures ne sont visibles que dans l'onglet Analyses : calcul après le premier affichage
+                    setTimeout(refreshAnalytics, 50);
+                }, 0);
 
             } catch (error) {
                 console.error('Erreur:', error);
-                updateLoadingProgress(0, 'Erreur de chargement');
-                showMessage(`Erreur: ${error.message}`, 'error');
+                const msg = String(error?.message || '');
+                const status = Number(error?.status || 0);
+                if (status === 401 || /jwt|token|not authenticated/i.test(msg)) {
+                    try { sessionStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) { /* ignore */ }
+                    currentSession = null;
+                    dataLoadStarted = false;
+                    showLoginScreen('Votre session a expiré. Merci de vous reconnecter.');
+                } else if (error?.code === 'NO_ROWS' || status === 403 || /permission denied/i.test(msg)) {
+                    showLoadingError("Connexion réussie, mais aucune donnée n'est accessible avec ce compte. Demandez à l'administrateur d'ajouter votre adresse e-mail à la liste des membres autorisés.");
+                } else if (/failed to fetch|network/i.test(msg)) {
+                    showLoadingError('Impossible de joindre la base de données. Vérifiez votre connexion Internet puis réessayez.');
+                } else {
+                    showLoadingError('Erreur de chargement : ' + (msg || 'erreur inconnue'));
+                }
             }
         }
 
@@ -6616,8 +7093,7 @@
                 const label = document.createElement('span');
                 label.className = 'autocomplete-item-label';
                 if (filter) {
-                    const regex = new RegExp(`(${escapeRegExp(filter)})`, 'gi');
-                    label.innerHTML = value.replace(regex, '<mark>$1</mark>');
+                    label.innerHTML = highlightMatchHtml(value, filter);
                 } else {
                     label.textContent = value;
                 }
@@ -7293,7 +7769,7 @@
                     const isSorted = sortColumn === col;
                     const icon = isSorted ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅';
                     const thClass = [isSorted ? 'sorted' : '', String(col).toLowerCase() === 'envoye_national' ? 'col-bool' : ''].filter(Boolean).join(' ');
-                    html += `<th class="${thClass}" data-column="${col}">${col}<span class="sort-icon">${icon}</span></th>`;
+                    html += `<th class="${thClass}" data-column="${escapeHtml(col)}">${escapeHtml(col)}<span class="sort-icon">${icon}</span></th>`;
                 });
 
                 html += '</tr></thead><tbody>';
@@ -7375,52 +7851,82 @@
             let csv = '';
             let filename = `export_cencorse_${date}.csv`;
 
+            // Lignes assemblées dans un tableau (bien plus rapide que csv += … sur 10 000 lignes)
+            const lines = [];
             if (tableViewMode === 'readable') {
-                csv = READABLE_COLUMN_ORDER.map(col => `"${col}"`).join(';') + '\n';
+                lines.push(READABLE_COLUMN_ORDER.map(csvSafeCell).join(';'));
                 filteredData.forEach(row => {
                     const r = rowToReadable(row);
-                    csv += READABLE_COLUMN_ORDER.map(col => {
+                    lines.push(READABLE_COLUMN_ORDER.map(col => {
                         let val = r[col];
                         if (val !== null && val !== undefined && typeof val === 'boolean') {
                             val = val ? 'true' : 'false';
                         }
-                        val = String(val ?? '').replace(/"/g, '""');
-                        return `"${val}"`;
-                    }).join(';') + '\n';
+                        return csvSafeCell(val);
+                    }).join(';'));
                 });
                 filename = `export_cencorse_lisible_${date}.csv`;
             } else {
-                csv = columns.map(col => `"${col}"`).join(';') + '\n';
+                const exportColumns = columns.filter(col => !String(col).startsWith('__'));
+                lines.push(exportColumns.map(csvSafeCell).join(';'));
                 filteredData.forEach(row => {
-                    csv += columns.map(col => {
-                        let val = row[col] ?? '';
-                        val = String(val).replace(/"/g, '""');
-                        return `"${val}"`;
-                    }).join(';') + '\n';
+                    lines.push(exportColumns.map(col => csvSafeCell(row[col])).join(';'));
                 });
             }
+            csv = lines.join('\n') + '\n';
 
             const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = filename;
             link.click();
-            URL.revokeObjectURL(link.href);
+            // Révocation différée : certains navigateurs annulent le téléchargement si l'URL est révoquée immédiatement
+            setTimeout(() => URL.revokeObjectURL(link.href), 4000);
         });
 
         // Helpers
         function showMessage(message, type) {
             tableWrapper.innerHTML = `
                 <div class="state-message">
-                    <h3>${message}</h3>
+                    <h3>${escapeHtml(message)}</h3>
                 </div>
             `;
         }
 
+        /**
+         * Échappe le texte pour l'insérer dans du HTML ET dans un attribut ("…" ou '…').
+         * L'ancienne version (div.textContent → innerHTML) n'échappait pas les guillemets :
+         * une valeur de la base contenant " pouvait sortir de title="…" et injecter du code.
+         * Cette version est aussi beaucoup plus rapide (pas de création d'élément DOM).
+         */
+        const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
         function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            return String(str ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+        }
+
+        /** Surligne `filter` dans `text` sans jamais injecter de HTML issu des données. */
+        function highlightMatchHtml(text, filter) {
+            const value = String(text ?? '');
+            if (!filter) return escapeHtml(value);
+            const regex = new RegExp(escapeRegExp(filter), 'gi');
+            let out = '';
+            let last = 0;
+            let m;
+            while ((m = regex.exec(value)) !== null) {
+                if (m[0] === '') { regex.lastIndex++; continue; }
+                out += escapeHtml(value.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+                last = m.index + m[0].length;
+            }
+            return out + escapeHtml(value.slice(last));
+        }
+
+        /** Neutralise les formules (=, +, -, @) à l'ouverture du CSV dans Excel / LibreOffice. */
+        function csvSafeCell(val) {
+            let s = String(val ?? '');
+            if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,]\d+)?([eE][+-]?\d+)?$/.test(s.trim())) {
+                s = "'" + s;
+            }
+            return '"' + s.replace(/"/g, '""') + '"';
         }
 
         function escapeRegExp(string) {
@@ -8174,10 +8680,37 @@
             return communesPolygons.length;
         }
 
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === '1') return resolve();
+                    existing.addEventListener('load', () => resolve(), { once: true });
+                    existing.addEventListener('error', () => reject(new Error(`Script ${src} introuvable`)), { once: true });
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.dataset.lazySrc = src;
+                s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+                s.onerror = () => reject(new Error(`Script ${src} introuvable`));
+                document.head.appendChild(s);
+            });
+        }
+
         async function loadCommunesPolygons() {
             communesPolygons = [];
             communesGrid = new Map();
             try {
+                // 0) communes.min.js (2,2 Mo) chargé à la demande, plus au démarrage de la page
+                if (!window.COMMUNES_GEOJSON?.features?.length) {
+                    try {
+                        await loadScriptOnce('communes.min.js');
+                    } catch (scriptErr) {
+                        console.warn('[COMMUNE]', scriptErr.message);
+                    }
+                }
                 // 1) Script local (file://) — prioritaire
                 if (window.COMMUNES_GEOJSON?.features?.length) {
                     const n = ingestCommunesGeoJson(window.COMMUNES_GEOJSON);
@@ -8367,7 +8900,8 @@
 
             const tileOpts = { maxZoom: 20, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 3 };
             baseLayers = {
-                osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                // OSM recommande désormais l'URL sans sous-domaine {s}
+                osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '© OpenStreetMap contributors',
                     maxNativeZoom: 19,
                     ...tileOpts
@@ -8377,11 +8911,7 @@
                     maxNativeZoom: 18,
                     ...tileOpts
                 }),
-                terrain: L.tileLayer('https://stamen-tiles-{s}.a.ssl.fastly.net/terrain/{z}/{x}/{y}{r}.png', {
-                    attribution: '© Stamen Design',
-                    maxNativeZoom: 18,
-                    ...tileOpts
-                }),
+                // (fond « terrain » Stamen supprimé : service arrêté en 2023, et absent du sélecteur)
                 topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
                     attribution: '© OpenTopoMap',
                     maxNativeZoom: 17,
@@ -8726,12 +9256,8 @@
                 }
 
                 displayMatches.forEach((obs, idx) => {
-                    let displayText = obs;
-                    if (filter.length > 0) {
-                        const regex = new RegExp(`(${filter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-                        displayText = obs.replace(regex, '<mark>$1</mark>');
-                    }
-                    html += `<div class="map-autocomplete-item${idx === selectedIdx ? ' selected' : ''}" data-value="${obs}">${displayText}</div>`;
+                    const displayText = highlightMatchHtml(obs, filter);
+                    html += `<div class="map-autocomplete-item${idx === selectedIdx ? ' selected' : ''}" data-value="${escapeHtml(obs)}">${displayText}</div>`;
                 });
 
                 dropdown.innerHTML = html;
@@ -9916,10 +10442,21 @@
             setTimeout(resizeAnalyticsCharts, 200);
         }
 
-        // Init - charger seulement si session existante
-        if (sessionStorage.getItem(SESSION_KEY) === 'granted') {
-            loadAllData();
-        }
+        // Init : session Supabase valide → chargement ; sinon écran de connexion
+        (async function initAuth() {
+            if (!hasStoredSession()) {
+                showLoginScreen();
+                return;
+            }
+            try {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error || !data?.session) throw error || new Error('Session absente');
+                onAuthenticated(data.session);
+            } catch (e) {
+                try { sessionStorage.removeItem(AUTH_STORAGE_KEY); } catch (err) { /* ignore */ }
+                showLoginScreen('Votre session a expiré. Merci de vous reconnecter.');
+            }
+        })();
     </script>
 </body>
 </html>
